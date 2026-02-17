@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notesheet Tracking System</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+</head>
+
+<body>
+
+
+    <nav class="navbar">
+        <div class="logo">
+            <i class="uil uil-layer-group"></i> Design Engineering Portal
+        </div>
+        <ul class="nav-links">
+            {% if current_user.is_authenticated %}
+            <li><a href="{{ url_for('main.home') }}"
+                    class="nav-tab {% if request.endpoint == 'main.home' %}active{% endif %}">Home</a></li>
+
+
+
+            {% if current_user.role == 'manager' %}
+            <li><a href="{{ url_for('auth.manage_users') }}"
+                    class="nav-tab {% if request.endpoint == 'auth.manage_users' %}active{% endif %}">Manage Users</a>
+            </li>
+            {% endif %}
+
+            <li>
+                <div class="user-pill">
+                    {% if current_user.profile_pic %}
+                    <img src="{{ url_for('static', filename='uploads/profile_pics/' + current_user.profile_pic) }}"
+                        style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                    {% else %}
+                    <i class="uil uil-user-circle" style="font-size: 1.2rem;"></i>
+                    {% endif %}
+                    <a href="{{ url_for('auth.profile') }}"
+                        style="color: var(--text); text-decoration: none; font-weight: 500;">
+                        {{ current_user.name or current_user.employee_id }}
+                    </a>
+                    <a href="{{ url_for('auth.logout') }}" class="btn-logout" title="Logout"
+                        style="margin-left: 0.5rem;"><i class="uil uil-signout"></i></a>
+                </div>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash-messages">
+            {% for message in messages %}
+            <div class="flash-msg glass">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

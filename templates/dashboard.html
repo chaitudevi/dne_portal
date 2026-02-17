@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="dashboard-top-bar"
+    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Dashboard</h2>
+    <div style="display: flex; gap: 1rem;">
+        {% if current_user.role == 'manager' %}
+        <a href="{{ url_for('main.add_note') }}" class="btn-primary" style="text-decoration: none;">+ New Entry</a>
+        {% endif %}
+        <a href="{{ url_for('main.export_excel') }}" class="btn-secondary">
+            <i class="uil uil-export"></i> Export Excel
+        </a>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="dashboard-grid"
+    style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="card" style="margin: 0; padding: 1.5rem; text-align: center;">
+        <h3 style="font-size: 2.5rem; color: var(--text-dark);">{{ total }}</h3>
+        <span style="color: var(--text-light);">Total NoteSheets</span>
+    </div>
+    <div class="card" style="margin: 0; padding: 1.5rem; text-align: center;">
+        <h3 style="font-size: 2.5rem; color: var(--warning);">{{ pending }}</h3>
+        <span style="color: var(--text-light);">Pending</span>
+    </div>
+    <div class="card" style="margin: 0; padding: 1.5rem; text-align: center;">
+        <h3 style="font-size: 2.5rem; color: var(--success);">{{ completed }}</h3>
+        <span style="color: var(--text-light);">Completed</span>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="dashboard-grid" style="margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h4>Department Distribution</h4>
+        </div>
+        <canvas id="deptChart"></canvas>
+    </div>
+    <!-- Placeholder for Pending Days or other stats -->
+    <div class="card">
+        <div class="card-header">
+            <h4>Status Overview</h4>
+        </div>
+        <canvas id="statusChart"></canvas>
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="card" style="overflow-x: auto;">
+    <div class="card-header">
+        <h3>NoteSheet Tracking</h3>
+        <input type="text" id="searchInput" placeholder="Search..." style="width: 200px;">
+    </div>
+
+    <table style="width: 100%; min-width: 1000px;">
+        <thead>
+            <tr>
+                <th>Sl No</th>
+                <th>Subject</th>
+                <th>Sender</th>
+                <th>Receipt Date</th>
+                <th>Internal To</th>
+                <th>Status</th>
+                <th>Pending (Days)</th>
+                <th>Actions</th>
+            </tr>
+            <!-- Filter Row -->
+            <tr style="border-bottom: 2px solid var(--border);">
+                <th style="padding: 0.5rem;"></th> <!-- Removed Sl No Filter -->
+                <th style="padding: 0.5rem;"><input type="text" class="column-filter" data-col="1"
+                        placeholder="Filter Subject" style="width: 100%; padding: 0.4rem; font-size: 0.9rem;"></th>
+                <th style="padding: 0.5rem;"><input type="text" class="column-filter" data-col="2"
+                        placeholder="Filter Sender" style="width: 100%; padding: 0.4rem; font-size: 0.9rem;"></th>
+                <th style="padding: 0.5rem;">
+                    <div style="display: flex; gap: 0.2rem; flex-direction: column;">
+                        <input type="date" id="dateFrom" class="date-filter"
+                            style="width: 100%; padding: 0.2rem; font-size: 0.8rem;" title="From Date">
+                        <input type="date" id="dateTo" class="date-filter"
+                            style="width: 100%; padding: 0.2rem; font-size: 0.8rem;" title="To Date">
+                    </div>
+                </th>
+                <th style="padding: 0.5rem;"><input type="text" class="column-filter" data-col="4"
+                        placeholder="Filter User" style="width: 100%; padding: 0.4rem; font-size: 0.9rem;"></th>
+                <th style="padding: 0.5rem;">
+                    <select class="column-filter" data-col="5" style="width: 100%; padding: 0.4rem; font-size: 0.9rem;">
+                        <option value="">All Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Forwarded">Forwarded</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </th>
+                <th style="padding: 0.5rem;"><input type="number" id="daysFilter" placeholder="> X Days"
+                        style="width: 100%; padding: 0.4rem; font-size: 0.9rem;"></th>
+                <th style="padding: 0.5rem;">
+                    <button onclick="resetFilters()" class="btn-secondary"
+                        style="padding: 0.4rem; font-size: 0.9rem; width: 100%;">
+                        <i class="uil uil-sync"></i> Reset
+                    </button>
+                </th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            {% for note in notes %}
+            <tr>
+                <td>{{ note.sl_no }}</td>
+                <td>{{ note.subject }}</td>
+                <td>{{ note.sender }}</td>
+                <td>{{ note.date_receipt_de }}</td>
+                <td>
+                    {% if note.internal_dept_marked_to %}
+                    {{ user_map.get(note.internal_dept_marked_to, note.internal_dept_marked_to) }}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>
+                    <span
+                        class="badge {% if note.current_status == 'Completed' %}badge-completed{% elif note.current_status == 'Forwarded' %}badge-forwarded{% else %}badge-pending{% endif %}">
+                        {{ note.current_status }}
+                    </span>
+                </td>
+                <td>{{ note.internal_pending_days }}</td>
+                <td>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{{ url_for('main.edit_note', id=note.id) }}" class="btn-secondary"
+                            style="padding: 0.2rem 0.6rem; color: var(--accent);"><i class="uil uil-edit"></i></a>
+                        {% if current_user.role == 'manager' %}
+                        <a href="{{ url_for('main.delete_note', id=note.id) }}" class="btn-secondary"
+                            style="padding: 0.2rem 0.6rem; color: var(--danger);"
+                            onclick="return confirm('Are you sure?')"><i class="uil uil-trash-alt"></i></a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    // Advanced Filtering Logic
+    const filters = document.querySelectorAll('.column-filter');
+    const dateFromInput = document.getElementById('dateFrom');
+    const dateToInput = document.getElementById('dateTo');
+    const daysInput = document.getElementById('daysFilter');
+
+    const tableBody = document.getElementById('tableBody');
+    const rows = tableBody.getElementsByTagName('tr');
+
+    function filterTable() {
+        // 1. Gather Filter Values
+        const activeFilters = {};
+        filters.forEach(input => {
+            const val = input.value.toLowerCase();
+            if (val) activeFilters[input.getAttribute('data-col')] = val;
+        });
+
+        const dateFrom = dateFromInput.value ? new Date(dateFromInput.value) : null;
+        const dateTo = dateToInput.value ? new Date(dateToInput.value) : null;
+        const minDays = daysInput.value ? parseInt(daysInput.value) : null;
+
+        // 2. Loop Rows and Check Visibility
+        for (let i = 0; i < rows.length; i++) {
+            let row = rows[i];
+            let cells = row.getElementsByTagName('td');
+            let shouldShow = true;
+
+            // A. Column Text Match
+            for (let colIndex in activeFilters) {
+                let filterVal = activeFilters[colIndex];
+                let cellText = cells[colIndex].textContent.toLowerCase();
+                if (!cellText.includes(filterVal)) {
+                    shouldShow = false;
+                    break;
+                }
+            }
+
+            // B. Date Range Match (Col 3)
+            if (shouldShow && (dateFrom || dateTo)) {
+                let dateText = cells[3].textContent.trim();
+                if (dateText) {
+                    let rowDate = new Date(dateText);
+                    rowDate.setHours(0, 0, 0, 0);
+                    if (dateFrom) dateFrom.setHours(0, 0, 0, 0);
+                    if (dateTo) dateTo.setHours(0, 0, 0, 0);
+
+                    if (dateFrom && rowDate < dateFrom) shouldShow = false;
+                    if (dateTo && rowDate > dateTo) shouldShow = false;
+                }
+            }
+
+            // C. Pending Days Logic (Col 6) > Val
+            if (shouldShow && minDays !== null) {
+                let daysText = cells[6].textContent.trim();
+                let days = parseInt(daysText) || 0;
+                if (days <= minDays) {
+                    shouldShow = false;
+                }
+            }
+
+            row.style.display = shouldShow ? '' : 'none';
+        }
+    }
+
+    // Reset Filters
+    function resetFilters() {
+        filters.forEach(i => i.value = '');
+        dateFromInput.value = '';
+        dateToInput.value = '';
+        daysInput.value = '';
+        filterTable(); // Refresh
+    }
+
+    // Attach Listeners
+    filters.forEach(input => {
+        input.addEventListener('keyup', filterTable);
+        input.addEventListener('change', filterTable);
+    });
+    dateFromInput.addEventListener('change', filterTable);
+    dateToInput.addEventListener('change', filterTable);
+    daysInput.addEventListener('keyup', filterTable);
+    daysInput.addEventListener('change', filterTable);
+
+    // Global Search
+    document.getElementById('searchInput').addEventListener('keyup', function () {
+        let val = this.value.toLowerCase();
+        for (let i = 0; i < rows.length; i++) {
+            let text = rows[i].textContent.toLowerCase();
+            rows[i].style.display = text.includes(val) ? '' : 'none';
+        }
+    });
+
+    // Charts - Updated Colors for Corporate Theme
+    const ctxDept = document.getElementById('deptChart').getContext('2d');
+    new Chart(ctxDept, {
+        type: 'bar',
+        data: {
+            labels: [{% for dept, count in dept_counts.items() %}"{{ dept }}",{% endfor %}],
+        datasets: [{
+            label: '# of Notes',
+            data: [{% for dept, count in dept_counts.items() %}{{ count }}, {% endfor %}],
+        backgroundColor: '#2563eb', // Corporate Blue
+        borderColor: '#1e3a8a',     // Darker Blue
+        borderWidth: 1,
+        borderRadius: 4
+            }]
+        },
+        options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: { color: '#e2e8f0' } // Light grid lines
+            },
+            x: {
+                grid: { display: false }
+            }
+        }
+    }
+    });
+
+    const ctxStatus = document.getElementById('statusChart').getContext('2d');
+    new Chart(ctxStatus, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Completed'],
+            datasets: [{
+                data: [{{ pending }}, {{ completed }}],
+        backgroundColor: ['#f59e0b', '#10b981'], // Amber (Pending), Emerald (Completed)
+        borderWidth: 0,
+        hoverOffset: 4
+    }]
+        },
+        options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'bottom' }
+        }
+    }
+    });
+</script>
+{% endblock %}

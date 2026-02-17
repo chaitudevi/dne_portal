@@ -1,0 +1,57 @@
+{% extends "portal/layout.html" %}
+
+{% block content %}
+<div class="welcome-section">
+    <h1>Welcome to D&E Portal</h1>
+    <p>Design & Engineering Department - Rourkela Steel Plant</p>
+</div>
+
+<div class="dashboard-widgets">
+    <!-- Quick Links Widget -->
+    <div class="widget">
+        <h3><i class="uil uil-star"></i> Quick Access</h3>
+        <ul class="generic-list">
+            <li><a href="{{ url_for('portal.techni_cafe') }}"
+                    style="color: var(--portal-accent); text-decoration: none;">Latest Technical Articles</a></li>
+            <li><a href="{{ url_for('portal.circulars') }}"
+                    style="color: var(--portal-accent); text-decoration: none;">Recent Circulars</a></li>
+            <li><a href="{{ url_for('portal.formats') }}"
+                    style="color: var(--portal-accent); text-decoration: none;">Standard Formats</a></li>
+            <li><a href="{{ url_for('specs.drawing') }}" style="color: var(--portal-accent); text-decoration: none;">Drg
+                    No. Generator</a></li>
+        </ul>
+    </div>
+
+    <!-- Recent Updates Widget (Static Placeholder) -->
+    <div class="widget">
+        <h3><i class="uil uil-newspaper"></i> Latest Updates</h3>
+        <div style="font-size: 0.9rem; color: #64748b;">
+            <div style="margin-bottom: 1rem;">
+                <strong>New Circular Issue</strong><br>
+                <span style="font-size: 0.8rem;">Feb 17, 2026</span>
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <strong>Standardization Policy Update</strong><br>
+                <span style="font-size: 0.8rem;">Feb 10, 2026</span>
+            </div>
+            <div>
+                <strong>Expansion Project Kickoff</strong><br>
+                <span style="font-size: 0.8rem;">Jan 28, 2026</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Directory Widget -->
+    <div class="widget">
+        <h3><i class="uil uil-phone-volume"></i> Key Contacts</h3>
+        <p style="font-size: 0.9rem; color: #64748b;">
+            <strong>Control Room:</strong> 1234<br>
+            <strong>Head of Dept:</strong> 5678<br>
+            <strong>Safety Officer:</strong> 9012
+        </p>
+        <a href="{{ url_for('portal.contacts') }}"
+            style="color: var(--portal-accent); text-decoration: none; font-size: 0.9rem;">View Full Directory
+            &rarr;</a>
+    </div>
+</div>
+{% endblock %}

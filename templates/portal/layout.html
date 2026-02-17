@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} | D&E Portal</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Unicons -->
+    <link rel="stylesheet" href="https://unicons.iconscout.com/release/v4.0.0/css/line.css">
+    <!-- Portal CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">
+</head>
+
+<body class="portal-body">
+
+    <nav class="portal-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('portal.index') }}" class="portal-logo">
+                <i class="uil uil-cube"></i> D&E Portal
+            </a>
+
+            <div class="portal-menu">
+                <!-- Home -->
+                <div class="nav-item">
+                    <a href="{{ url_for('portal.index') }}" class="nav-link">Home</a>
+                </div>
+
+                <!-- About Us -->
+                <div class="nav-item">
+                    <div class="nav-link">About Us <i class="uil uil-angle-down"></i></div>
+                    <div class="dropdown-menu">
+                        <a href="{{ url_for('portal.about') }}" class="dropdown-item">An Overview</a>
+                        <a href="{{ url_for('portal.about') }}" class="dropdown-item">Services Offered</a>
+                        <a href="{{ url_for('portal.about') }}" class="dropdown-item">Our Policy</a>
+                        <a href="{{ url_for('portal.about') }}" class="dropdown-item">Portal Sitemap</a>
+                    </div>
+                </div>
+
+                <!-- Projects -->
+                <div class="nav-item">
+                    <div class="nav-link">Projects <i class="uil uil-angle-down"></i></div>
+                    <div class="dropdown-menu">
+                        <a href="{{ url_for('portal.projects') }}" class="dropdown-item">Consultancy Contracts</a>
+                        <a href="{{ url_for('portal.projects') }}" class="dropdown-item">Expansion - 6.3 MTPY</a>
+                        <a href="{{ url_for('portal.projects') }}" class="dropdown-item">Expansion - 7.3 MTPY</a>
+                        <a href="{{ url_for('portal.projects') }}" class="dropdown-item">AMR/Non AMR</a>
+                    </div>
+                </div>
+
+                <!-- Formats -->
+                <div class="nav-item">
+                    <div class="nav-link">Formats <i class="uil uil-angle-down"></i></div>
+                    <div class="dropdown-menu">
+                        <a href="{{ url_for('portal.formats') }}" class="dropdown-item">English-Hindi Format</a>
+                        <a href="{{ url_for('portal.formats') }}" class="dropdown-item">Others</a>
+                    </div>
+                </div>
+
+                <!-- Techni' Cafe -->
+                <div class="nav-item">
+                    <div class="nav-link">Techni' Cafe <i class="uil uil-angle-down"></i></div>
+                    <div class="dropdown-menu">
+                        <a href="{{ url_for('portal.techni_cafe') }}" class="dropdown-item">General Specifications</a>
+                        <a href="{{ url_for('portal.techni_cafe') }}" class="dropdown-item">Technical Specifications</a>
+                        <a href="{{ url_for('portal.techni_cafe') }}" class="dropdown-item">Articles</a>
+                        <a href="{{ url_for('portal.techni_cafe') }}" class="dropdown-item">Presentations</a>
+                    </div>
+                </div>
+
+                <!-- Gallery -->
+                <div class="nav-item">
+                    <a href="{{ url_for('portal.gallery') }}" class="nav-link">Gallery</a>
+                </div>
+
+                <!-- More (Circulars, Sections, Contacts) -->
+                <div class="nav-item">
+                    <div class="nav-link">More <i class="uil uil-angle-down"></i></div>
+                    <div class="dropdown-menu">
+                        <a href="{{ url_for('portal.circulars') }}" class="dropdown-item">Circulars/OO</a>
+                        <a href="{{ url_for('portal.sections') }}" class="dropdown-item">Sections</a>
+                        <!-- Link to external generator -->
+                        <a href="{{ url_for('specs.drawing') }}" class="dropdown-item">Drawings Generator</a>
+                        <a href="{{ url_for('portal.contacts') }}" class="dropdown-item">Contacts</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Switcher -->
+            <div class="app-switcher">
+                <a href="{{ url_for('main.home') }}" class="btn-app">
+                    <i class="uil uil-apps"></i> Back to Apps
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="portal-container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="portal-footer">
+        <p>&copy; 2026 Design & Engineering Portal. All rights reserved.</p>
+    </footer>
+
+</body>
+
+</html>

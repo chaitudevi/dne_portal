@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+<style>
+    /* Round Cropper Styling */
+    .cropper-view-box,
+    .cropper-face {
+        border-radius: 50%;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        z-index: 1000;
+        display: none;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-content {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        max-width: 90%;
+        max-height: 90%;
+        width: 500px;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    }
+
+    .img-container {
+        max-height: 60vh;
+        overflow: hidden;
+        border-radius: 8px;
+        background: #f1f5f9;
+    }
+
+    .img-container img {
+        max-width: 100%;
+        display: block;
+    }
+</style>
+
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <div class="card-header">
+        <h3>My Profile</h3>
+        <a href="{{ url_for('main.dashboard') }}" class="btn-secondary">Back</a>
+    </div>
+
+    <form id="profileForm" action="{{ url_for('auth.profile') }}" method="POST" enctype="multipart/form-data">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <!-- Current Profile Pic -->
+            <div id="preview-container">
+                {% if current_user.profile_pic %}
+                <img id="current-preview"
+                    src="{{ url_for('static', filename='uploads/profile_pics/' + current_user.profile_pic) }}"
+                    alt="Profile"
+                    style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 0 0 2px var(--border); margin-bottom: 1rem;">
+                {% else %}
+                <div id="default-preview"
+                    style="width: 120px; height: 120px; border-radius: 50%; background: var(--bg-input); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center;">
+                    <i class="uil uil-user" style="font-size: 3rem; color: var(--text-light);"></i>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="profile_pic" class="btn-secondary" style="cursor: pointer; display: inline-block;">
+                    <i class="uil uil-camera"></i> Change Photo
+                </label>
+                <input type="file" id="profile_pic" name="profile_pic" accept="image/*" style="display: none;">
+                <div class="file-name" style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--text-light);"></div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="name" value="{{ current_user.name or '' }}" placeholder="Enter your full name">
+        </div>
+
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" name="email" value="{{ current_user.email or '' }}" placeholder="name@example.com">
+        </div>
+
+        <div class="form-group">
+            <label>Designation</label>
+            <input type="text" value="{{ current_user.designation or 'N/A' }}" disabled
+                style="background: var(--bg-input); opacity: 0.7; cursor: not-allowed;">
+            <small style="color: var(--text-light);">Contact admin to change designation.</small>
+        </div>
+
+        <div class="form-group">
+            <label>Section</label>
+            <input type="text" value="{{ current_user.section or 'N/A' }}" disabled
+                style="background: var(--bg-input); opacity: 0.7; cursor: not-allowed;">
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 1rem;">Update Profile</button>
+    </form>
+</div>
+
+<!-- Cropper Modal -->
+<div class="modal-overlay" id="cropModal">
+    <div class="modal-content">
+        <h4 style="color: var(--text-dark);">Crop Profile Photo</h4>
+        <div class="img-container">
+            <img id="image-to-crop" src="">
+        </div>
+        <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+            <button type="button" class="btn-secondary" id="btnCancelCrop">Cancel</button>
+            <button type="button" class="btn-primary" id="btnCrop" style="width: auto; padding: 0.5rem 1.5rem;">Crop &
+                Save</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+<script>
+    const inputImage = document.getElementById('profile_pic');
+    const modal = document.getElementById('cropModal');
+    const imageElement = document.getElementById('image-to-crop');
+    const btnCrop = document.getElementById('btnCrop');
+    const btnCancel = document.getElementById('btnCancelCrop');
+    const previewContainer = document.getElementById('preview-container');
+
+    let cropper = null;
+
+    inputImage.addEventListener('change', function (e) {
+        const files = e.target.files;
+        if (files && files.length > 0) {
+            const file = files[0];
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                imageElement.src = e.target.result;
+                modal.style.display = 'flex';
+
+                // Initialize Cropper
+                if (cropper) { cropper.destroy(); }
+                cropper = new Cropper(imageElement, {
+                    aspectRatio: 1,
+                    viewMode: 1,
+                    background: false,
+                    autoCropArea: 0.8,
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    btnCancel.addEventListener('click', function () {
+        modal.style.display = 'none';
+        inputImage.value = ''; // Reset input
+        if (cropper) cropper.destroy();
+    });
+
+    btnCrop.addEventListener('click', function () {
+        if (!cropper) return;
+
+        // Get cropped canvas
+        const canvas = cropper.getCroppedCanvas({
+            width: 300, height: 300, // Reasonable size for profile
+        });
+
+        // Convert to blob and replace input file
+        canvas.toBlob(function (blob) {
+            // Create a new file from blob
+            const file = new File([blob], "profile_cropped.png", { type: "image/png" });
+
+            // Create DataTransfer to simulate file selection
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            inputImage.files = dataTransfer.files;
+
+            // Update Preview in UI
+            const url = URL.createObjectURL(blob);
+
+            // Clear existing preview
+            previewContainer.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = url;
+            img.style.cssText = "width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid white; box-shadow: 0 0 0 2px var(--border); margin-bottom: 1rem;";
+            previewContainer.appendChild(img);
+
+            // Close modal
+            modal.style.display = 'none';
+            if (cropper) cropper.destroy();
+
+            // Show filename
+            document.querySelector('.file-name').textContent = "Image cropped successfully!";
+        });
+    });
+</script>
+{% endblock %}

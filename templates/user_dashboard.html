@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass card">
+    <div class="card-header">
+        <h3>🔔 My Notifications / NotSheet</h3>
+        <span class="badge badge-pending">You have pending tasks</span>
+    </div>
+
+    {% if tasks %}
+    {% for task in tasks %}
+    <div class="task-item {% if not task.is_read %}unread{% endif %}">
+        <div>
+            <h4 style="margin-bottom: 0.5rem;">New Request</h4>
+            <p style="margin-bottom: 0.5rem;">{{ task.content }}</p>
+            <small style="color: var(--text-muted);">From: {{ task.creator.username }}</small>
+        </div>
+
+        {% if task.status == 'pending' %}
+        <a href="{{ url_for('main.complete_task', task_id=task.id) }}" class="btn-primary"
+            style="padding: 0.5rem 1rem; width: auto;">
+            Mark Done
+        </a>
+        {% else %}
+        <span class="badge badge-completed">Completed</span>
+        {% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <div style="text-align: center; padding: 2rem;">
+        <i class="uil uil-check-circle" style="font-size: 3rem; color: var(--accent);"></i>
+        <p style="margin-top: 1rem;">All caught up! No pending notes.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

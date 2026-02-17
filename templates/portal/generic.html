@@ -1,0 +1,24 @@
+{% extends "portal/layout.html" %}
+
+{% block content %}
+<div class="content-card">
+    <h1>{{ title }}</h1>
+
+    {% if content %}
+    <p style="font-size: 1.05rem; line-height: 1.8; color: var(--portal-text);">{{ content }}</p>
+    {% endif %}
+
+    {% if list_items %}
+    <ul class="generic-list">
+        {% for item in list_items %}
+        <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <div style="margin-top: 2rem;">
+        <a href="{{ url_for('portal.index') }}"
+            style="color: var(--portal-accent); text-decoration: none; font-weight: 500;">&larr; Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

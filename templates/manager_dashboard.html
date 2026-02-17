@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Left Column: Assign Tasks -->
+    <div class="glass card">
+        <div class="card-header">
+            <h3>📝 Assign Note/Task</h3>
+        </div>
+        <form action="{{ url_for('main.create_task') }}" method="POST">
+            <div class="form-group">
+                <label>Task Description</label>
+                <textarea name="content" rows="4" placeholder="What needs to be done?" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Assign To</label>
+                <select name="assignee_id" required>
+                    <option value="" disabled selected>Select a Person</option>
+                    {% for user in users %}
+                    <option value="{{ user.id }}">{{ user.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit" class="btn-primary">Assign Task</button>
+        </form>
+    </div>
+
+    <!-- Right Column: Manager To-Do / Tracking -->
+    <div class="glass card">
+        <div class="card-header">
+            <h3>📊 Live Tracking (To-Do List)</h3>
+            <span class="badge badge-pending">{{ tasks|length }} Active</span>
+        </div>
+
+        {% if tasks %}
+        {% for task in tasks %}
+        <div class="task-item {% if task.status == 'completed' %}completed{% endif %}">
+            <div>
+                <p style="font-weight: 500;">{{ task.content }}</p>
+                <small style="color: var(--text-muted);">
+                    Assigned to: <b style="color: var(--accent);">{{ task.assignee.username }}</b> • {{
+                    task.created_at.strftime('%Y-%m-%d %H:%M') }}
+                </small>
+            </div>
+            <div>
+                {% if task.status == 'completed' %}
+                <span class="badge badge-completed">Done</span>
+                {% else %}
+                <span class="badge badge-pending">Pending</span>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="text-align: center; color: var(--text-muted);">No active tasks being tracked.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card"
+    style="max-width: 1000px; margin: 4rem auto; text-align: center; border: none; box-shadow: none; background: transparent;">
+    <h2 style="margin-bottom: 0.5rem; color: var(--text-dark); font-size: 2.5rem;">
+        Design Engineering Portal</h2>
+    <p style="color: var(--text-light); margin-bottom: 3rem; font-size: 1.1rem;">Welcome to the centralized tracking and
+        generation system.
+    </p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+
+        <!-- Notesheet Tracker Module -->
+        <a href="{{ url_for('main.dashboard') }}" style="text-decoration: none;">
+            <div class="card"
+                style="height: 100%; transition: transform 0.3s; padding: 2rem; display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <div
+                    style="width: 64px; height: 64px; background: rgba(37, 99, 235, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                    <i class="uil uil-file-alt" style="font-size: 2rem; color: var(--accent);"></i>
+                </div>
+                <h3 style="color: var(--text-dark); margin-bottom: 0.5rem;">Notesheet Tracking</h3>
+                <p style="color: var(--text); font-size: 0.9rem;">Track status, forward, and manage departmental
+                    notesheets.</p>
+            </div>
+        </a>
+
+        <!-- Specification Module -->
+        <a href="{{ url_for('specs.specification') }}" style="text-decoration: none;">
+            <div class="card"
+                style="height: 100%; transition: transform 0.3s; padding: 2rem; display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <div
+                    style="width: 64px; height: 64px; background: rgba(16, 185, 129, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                    <i class="uil uil-list-ui-alt" style="font-size: 2rem; color: var(--success);"></i>
+                </div>
+                <h3 style="color: var(--text-dark); margin-bottom: 0.5rem;">Specifications</h3>
+                <p style="color: var(--text); font-size: 0.9rem;">Generate and manage unique specification
+                    numbers.</p>
+            </div>
+        </a>
+
+        <!-- Drawing Module -->
+        <a href="{{ url_for('specs.drawing') }}" style="text-decoration: none;">
+            <div class="card"
+                style="height: 100%; transition: transform 0.3s; padding: 2rem; display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <div
+                    style="width: 64px; height: 64px; background: rgba(245, 158, 11, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+                    <i class="uil uil-pen" style="font-size: 2rem; color: var(--warning);"></i>
+                </div>
+                <h3 style="color: var(--text-dark); margin-bottom: 0.5rem;">Drawing Numbers</h3>
+                <p style="color: var(--text); font-size: 0.9rem;">Generate standardized drawing reference numbers.
+                </p>
+            </div>
+        </a>
+
+    </div>
+</div>
+{% endblock %}
